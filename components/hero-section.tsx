@@ -1,157 +1,258 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRef } from "react";
+import { ChevronDown, ArrowUpRight, MapPin, Terminal } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { useLenis } from "lenis/react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { HERO_STATS } from "@/lib/portfolio-data";
+import { HeroCanvas } from "@/components/three/hero-canvas";
+import { SplitReveal } from "@/components/animations/split-reveal";
+import { Magnetic } from "@/components/animations/magnetic";
+import { TiltCard } from "@/components/animations/tilt-card";
 
 export function HeroSection() {
-    const [isLoaded, setIsLoaded] = useState(false);
-    const [typedText, setTypedText] = useState("");
-    const [particles, setParticles] = useState<
-        Array<{ left: string; top: string; delay: string; duration: string; x1: string; y1: string; x2: string; y2: string; x3: string; y3: string }>
-    >([]);
-    const fullText = "Software Engineer";
+  const rootRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<number>(0);
+  const lenis = useLenis();
 
-    useEffect(() => {
-        setIsLoaded(true);
-        const generated = [...Array(20)].map(() => ({
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            delay: `${Math.random() * 2}s`,
-            duration: `${2 + Math.random() * 3}s`,
-            x1: `${(Math.random() - 0.5) * 60}px`,
-            y1: `${(Math.random() - 0.5) * 60}px`,
-            x2: `${(Math.random() - 0.5) * 60}px`,
-            y2: `${(Math.random() - 0.5) * 60}px`,
-            x3: `${(Math.random() - 0.5) * 60}px`,
-            y3: `${(Math.random() - 0.5) * 60}px`,
-        }));
-        setParticles(generated);
-        let index = 0;
-        const interval = setInterval(() => {
-            if (index <= fullText.length) {
-                setTypedText(fullText.slice(0, index));
-                index++;
-            } else {
-                clearInterval(interval);
-            }
-        }, 100);
-        return () => clearInterval(interval);
-    }, []);
+  const scrollTo = (id: string) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = document.getElementById(id);
+    const box = el?.closest<HTMLElement>(".pin-spacer") ?? el;
+    if (!box) return;
 
-    const scrollToContent = () => {
-        document
-            .getElementById("about")
-            ?.scrollIntoView({ behavior: "smooth" });
-    };
-
-    return (
-        <section className="relative min-h-dvh flex items-center justify-center overflow-hidden">
-            {/* Background with animated gradient */}
-            <div className="absolute inset-0 bg-linear-to from-background via-background to-secondary">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
-                {/* Animated city silhouette */}
-                <div className="absolute bottom-0 left-0 right-0 h-64 bg-linear-to-t from-background to-transparent" />
-                <div
-                    className="absolute bottom-0 left-0 right-0 h-48 opacity-20"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23d97706' fillOpacity='0.3' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,208C1248,192,1344,192,1392,192L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E")`,
-                        backgroundRepeat: "repeat-x",
-                        backgroundPosition: "bottom",
-                    }}
-                />
-                {/* Floating particles */}
-                <div className="absolute inset-0 overflow-hidden">
-                    {particles.map((p, i) => (
-                        <div
-                            key={i}
-                            className="absolute w-1 h-1 bg-primary/30 rounded-full animate-float"
-                            style={{
-                                left: p.left,
-                                top: p.top,
-                                animationDelay: p.delay,
-                                animationDuration: p.duration,
-                                "--float-duration": p.duration,
-                                "--x1": p.x1,
-                                "--y1": p.y1,
-                                "--x2": p.x2,
-                                "--y2": p.y2,
-                                "--x3": p.x3,
-                                "--y3": p.y3,
-                            } as React.CSSProperties}
-                        />
-                    ))}
-                </div>
-            </div>
-
-            {/* Main content */}
-            <div
-                className={`relative z-10 text-center px-4 transition-all duration-1000 ${isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
-            >
-                {/* Welcome text */}
-                <div className="mb-6">
-                    <span className="inline-block px-4 py-2 border border-primary/50 text-primary font-mono text-sm tracking-widest animate-pulse">
-                        WELCOME, PLAYER
-                    </span>
-                </div>
-
-                {/* Character info */}
-                <div className="space-y-4 mb-8">
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-foreground tracking-tight">
-                        Abdelrahman Ashraf
-                    </h1>
-                    <div className="flex items-center justify-center gap-4 text-muted-foreground font-mono">
-                        <span className="text-primary">CLASS:</span>
-                        <span className="text-xl md:text-2xl text-glow">
-                            {typedText}
-                            <span className="animate-pulse">|</span>
-                        </span>
-                    </div>
-                </div>
-
-                {/* Stats preview */}
-                <div className="flex justify-center gap-8 mb-12 font-mono text-sm">
-                    <div className="text-center">
-                        <div className="text-primary text-2xl font-bold">
-                            LVL
-                        </div>
-                        <div className="text-muted-foreground">5+</div>
-                    </div>
-                    <div className="text-center">
-                        <div className="text-primary text-2xl font-bold">
-                            XP
-                        </div>
-                        <div className="text-muted-foreground">∞</div>
-                    </div>
-                    <div className="text-center">
-                        <div className="text-primary text-2xl font-bold">
-                            MISSIONS
-                        </div>
-                        <div className="text-muted-foreground">20+</div>
-                    </div>
-                </div>
-
-                {/* Start button */}
-                <Button
-                    onClick={scrollToContent}
-                    size="lg"
-                    className="group  relative px-12 py-6 text-lg font-bold tracking-wider bg-primary hover:bg-primary/90 text-primary-foreground glow-amber transition-all duration-300 hover:scale-105"
-                >
-                    <span className="relative z-10">START GAME</span>
-                    <div className="absolute inset-0 bg-primary/50 blur-xl group-hover:blur-2xl transition-all" />
-                </Button>
-
-                {/* Scroll indicator */}
-                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-                    <ChevronDown className="w-8 h-8 text-primary/50" />
-                </div>
-            </div>
-
-            {/* Corner decorations */}
-            <div className="absolute top-8 left-8 w-24 h-24 border-l-2 border-t-2 border-primary/30" />
-            <div className="absolute top-8 right-8 w-24 h-24 border-r-2 border-t-2 border-primary/30" />
-            <div className="absolute bottom-8 left-8 w-24 h-24 border-l-2 border-b-2 border-primary/30" />
-            <div className="absolute bottom-8 right-8 w-24 h-24 border-r-2 border-b-2 border-primary/30" />
-        </section>
+    const targetY = Math.max(
+      0,
+      Math.ceil(box.getBoundingClientRect().top + window.scrollY) + 1
     );
+
+    if (lenis && !reduced) {
+      lenis.scrollTo(targetY, { duration: 1.15 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: reduced ? "auto" : "smooth" });
+    }
+  };
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const playEntrance = () => {
+          gsap.fromTo(
+            ".hero-stagger",
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.75,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        };
+
+        const alreadyDone =
+          typeof window !== "undefined" &&
+          (window.__preloaderDone ||
+            sessionStorage.getItem("3atef-intro") === "true");
+
+        let removeListener: (() => void) | undefined;
+        if (alreadyDone) {
+          playEntrance();
+        } else {
+          gsap.set(".hero-stagger", { opacity: 0, y: 24 });
+          const handler = () => {
+            playEntrance();
+            window.removeEventListener("preloader:done", handler);
+          };
+          window.addEventListener("preloader:done", handler);
+          removeListener = () =>
+            window.removeEventListener("preloader:done", handler);
+        }
+
+        // Scroll-driven depth parallax & 3D orb distortion feed
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+            onUpdate: (self) => {
+              progressRef.current = self.progress;
+            },
+          },
+        });
+
+        scrollTl
+          .to(".hero-copy-layer", { yPercent: -24, opacity: 0.12, ease: "none" }, 0)
+          .to(".hero-stats-layer", { yPercent: -42, ease: "none" }, 0);
+
+        return () => {
+          removeListener?.();
+          scrollTl.kill();
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef }
+  );
+
+  return (
+    <section
+      ref={rootRef}
+      id="hero"
+      className="relative flex min-h-dvh flex-col justify-center overflow-hidden bg-background px-5 pb-14 pt-28 sm:px-8 lg:px-12"
+    >
+      {/* 3D WebGL Amber Orb & Particle Starfield (Lazy loaded + capability gated) */}
+      <HeroCanvas progressRef={progressRef} />
+
+      {/* Readability gradient veil on the left behind copy */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_24%_48%,oklch(0.12_0.01_250_/_0.82)_0%,transparent_66%)]"
+      />
+
+      {/* Corner HUD brackets (signature d53c572 detail) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-4 top-20 z-[1] hidden h-16 w-16 border-l-2 border-t-2 border-primary/25 sm:left-8 sm:block"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-20 z-[1] hidden h-16 w-16 border-r-2 border-t-2 border-primary/25 sm:right-8 sm:block"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-6 left-4 z-[1] hidden h-16 w-16 border-b-2 border-l-2 border-primary/25 sm:left-8 sm:block"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-6 right-4 z-[1] hidden h-16 w-16 border-b-2 border-r-2 border-primary/25 sm:right-8 sm:block"
+      />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        {/* Left Editorial-HUD Column */}
+        <div className="hero-copy-layer will-change-transform">
+          <div className="hero-stagger mb-5 inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-4 py-1.5 font-mono text-xs tracking-[0.18em] text-primary backdrop-blur-sm">
+            <span className="availability-dot" />
+            <span>WELCOME, PLAYER</span>
+          </div>
+
+          <SplitReveal
+            as="h1"
+            type="chars"
+            triggerOnLoad
+            waitForPreloader
+            className="text-[clamp(2.65rem,6.5vw,5.4rem)] font-bold leading-[0.95] tracking-tight text-foreground"
+          >
+            Abdelrahman{" "}
+            <span className="text-primary text-glow">Ashraf</span>
+          </SplitReveal>
+
+          <div className="hero-stagger mt-5 flex flex-wrap items-center gap-3 font-mono text-base sm:text-xl text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-primary">
+              <Terminal className="h-4 w-4" />
+              CLASS:
+            </span>
+            <span className="text-foreground text-glow">Software Engineer</span>
+          </div>
+
+          <p className="hero-stagger mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Computer Engineering student at Helwan University crafting clean,
+            scalable, high-performance web applications from Hurghada, Egypt.
+          </p>
+
+          {/* Actions */}
+          <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3.5">
+            <Magnetic strength={0.28}>
+              <button
+                onClick={() => scrollTo("about")}
+                className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-xl bg-primary px-7 py-3.5 font-mono text-sm font-bold tracking-wider text-primary-foreground glow-amber transition-all hover:brightness-110 cursor-pointer"
+              >
+                <span>START GAME</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </button>
+            </Magnetic>
+
+            <Magnetic strength={0.24}>
+              <button
+                onClick={() => scrollTo("projects")}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border bg-card/70 px-6 py-3.5 font-mono text-sm tracking-wider text-foreground backdrop-blur-md transition-colors hover:border-primary/60 hover:text-primary cursor-pointer"
+              >
+                MISSION LOG
+              </button>
+            </Magnetic>
+          </div>
+
+          {/* Socials + Location */}
+          <div className="hero-stagger mt-7 flex flex-wrap items-center gap-3 text-muted-foreground">
+            <Magnetic strength={0.25}>
+              <a
+                href="https://github.com/Abdelrahman0xFF"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <FaGithub className="h-[18px] w-[18px]" />
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.25}>
+              <a
+                href="https://www.linkedin.com/in/abdelrahman-ashraf-fathey"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <FaLinkedin className="h-[18px] w-[18px]" />
+              </a>
+            </Magnetic>
+            <span className="h-5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm">
+              <MapPin className="h-4 w-4 text-primary" /> Hurghada, Egypt
+            </span>
+          </div>
+        </div>
+
+        {/* Right HUD Stats Row (floats cleanly below/beside the 3D orb) */}
+        <div className="hero-stats-layer grid grid-cols-3 gap-2.5 sm:gap-3.5 lg:self-end lg:pb-4 will-change-transform">
+          {HERO_STATS.map((stat, idx) => (
+            <TiltCard
+              key={stat.label}
+              maxTilt={8}
+              className="hero-stagger rounded-xl border border-primary/25 bg-card/70 p-3.5 sm:p-4 backdrop-blur-md transition-colors hover:border-primary/55"
+            >
+              <p className="font-mono text-[10px] tracking-widest text-muted-foreground">
+                0{idx + 1} // STAT
+              </p>
+              <div className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-primary text-glow">
+                {stat.label}
+              </div>
+              <div className="font-mono text-xs sm:text-sm text-foreground/85">
+                {stat.value}
+              </div>
+            </TiltCard>
+          ))}
+        </div>
+      </div>
+
+      {/* Scroll indicator */}
+      <button
+        onClick={() => scrollTo("about")}
+        aria-label="Scroll to Character Profile"
+        className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary md:inline-flex cursor-pointer"
+      >
+        <span>SCROLL TO EXPLORE</span>
+        <ChevronDown className="h-4 w-4 animate-bounce text-primary" />
+      </button>
+    </section>
+  );
 }

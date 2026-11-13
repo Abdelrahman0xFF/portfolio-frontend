@@ -1,165 +1,462 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-    Map,
-    Target,
-    BarChart3,
-    User,
-    MessageSquare,
-    Menu,
-    X,
+  Map,
+  Target,
+  BarChart3,
+  User,
+  MessageSquare,
+  Menu,
+  X,
+  ArrowUpRight,
 } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { cn } from "@/lib/utils";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { NAV_ITEMS } from "@/lib/portfolio-data";
+import { Magnetic } from "@/components/animations/magnetic";
+import { ScrollProgress } from "@/components/animations/scroll-progress";
 
-const navItems = [
-    { id: "about", label: "Character", sublabel: "About Me", icon: User },
-    { id: "skills", label: "Arsenal", sublabel: "Skills", icon: BarChart3 },
-    { id: "experience", label: "Map", sublabel: "Projects", icon: Map },
-    {
-        id: "projects",
-        label: "Missions",
-        sublabel: "Experience",
-        icon: Target,
-    },
-    {
-        id: "contact",
-        label: "Safe House",
-        sublabel: "Contact",
-        icon: MessageSquare,
-    },
-];
+const ICON_MAP = {
+  about: User,
+  skills: BarChart3,
+  experience: Map,
+  projects: Target,
+  contact: MessageSquare,
+} as const;
 
 export function GameNavigation() {
-    const [activeSection, setActiveSection] = useState("");
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 100);
+  const headerRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const navContainerRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const mobileOverlayRef = useRef<HTMLDivElement>(null);
+  const mobileMenuOpenRef = useRef(false);
+  mobileMenuOpenRef.current = isMobileMenuOpen;
+  const isNavigatingRef = useRef(false);
+  const navTimerRef = useRef<number | null>(null);
 
-            // Update active section based on scroll position
-            const sections = navItems.map((item) =>
-                document.getElementById(item.id),
-            );
-            const scrollPosition = window.scrollY + window.innerHeight / 3;
+  const lenis = useLenis();
 
-            sections.forEach((section, index) => {
-                if (section) {
-                    const { offsetTop, offsetHeight } = section;
-                    if (
-                        scrollPosition >= offsetTop &&
-                        scrollPosition < offsetTop + offsetHeight
-                    ) {
-                        setActiveSection(navItems[index].id);
-                    }
-                }
-            });
-        };
+  // Move active pill smoothly behind the active nav wrapper (immune to Magnetic transforms)
+  useEffect(() => {
+    const syncPill = () => {
+      const pill = pillRef.current;
+      const container = navContainerRef.current;
+      if (!pill || !container) return;
 
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+      const target = activeSection ? itemRefs.current[activeSection] : null;
+      if (!target) {
+        gsap.to(pill, { opacity: 0, duration: 0.2, overwrite: "auto" });
+        return;
+      }
 
-    const scrollToSection = (id: string) => {
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-        setIsMobileMenuOpen(false);
+      gsap.to(pill, {
+        x: target.offsetLeft,
+        width: target.offsetWidth,
+        opacity: 1,
+        duration: 0.42,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
     };
 
-    return (
-        <>
-            {/* Desktop Navigation */}
-            <nav
-                className={cn(
-                    "fixed top-0 left-0 right-0 z-50 transition-all duration-300 hidden md:block",
-                    isScrolled
-                        ? "bg-background/90 backdrop-blur-md border-b border-border"
-                        : "bg-transparent",
-                )}
-            >
-                <div className="max-w-7xl mx-auto px-6 py-4">
-                    <div className="flex items-center justify-between">
-                        {/* Logo */}
-                        <button
-                            onClick={() =>
-                                window.scrollTo({ top: 0, behavior: "smooth" })
-                            }
-                            className="font-mono  text-primary font-bold text-xl tracking-wider hover:text-glow transition-all"
-                        >
-                            {"<3ATEF/>"}
-                        </button>
+    syncPill();
+    window.addEventListener("resize", syncPill);
+    return () => window.removeEventListener("resize", syncPill);
+  }, [activeSection]);
 
-                        {/* Nav items */}
-                        <div className="flex items-center gap-1">
-                            {navItems.map((item) => (
-                                <button
-                                    key={item.id}
-                                    onClick={() => scrollToSection(item.id)}
-                                    className={cn(
-                                        "group  relative px-4 py-2 font-mono text-sm tracking-wider transition-all duration-300",
-                                        activeSection === item.id
-                                            ? "text-primary"
-                                            : "text-muted-foreground hover:text-foreground",
-                                    )}
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <item.icon className="w-4 h-4" />
-                                        {item.label}
-                                    </span>
-                                    {activeSection === item.id && (
-                                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-primary" />
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </nav>
+  // Smart scroll direction hide/reveal + exact pin-spacer-aware active section tracking
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header) return;
 
-            {/* Mobile Navigation */}
-            <div className="md:hidden fixed top-4 right-4 z-50">
-                <button
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className="p-3 bg-card/90 backdrop-blur-md border border-border rounded-lg text-primary"
-                >
-                    {isMobileMenuOpen ? (
-                        <X className="w-6 h-6" />
-                    ) : (
-                        <Menu className="w-6 h-6" />
-                    )}
-                </button>
-            </div>
+      const mm = gsap.matchMedia();
 
-            {/* Mobile Menu */}
-            {isMobileMenuOpen && (
-                <div className="md:hidden fixed inset-0 z-40 bg-background/95 backdrop-blur-md">
-                    <div className="flex flex-col items-center justify-center h-full gap-6">
-                        {navItems.map((item) => (
-                            <button
-                                key={item.id}
-                                onClick={() => scrollToSection(item.id)}
-                                className={cn(
-                                    "flex items-center gap-4 px-8 py-4 font-mono text-lg tracking-wider transition-all",
-                                    activeSection === item.id
-                                        ? "text-primary border border-primary/50 rounded-lg glow-amber"
-                                        : "text-muted-foreground hover:text-foreground",
-                                )}
-                            >
-                                <item.icon className="w-6 h-6" />
-                                <div className="text-left">
-                                    <div className="font-bold">
-                                        {item.label}
-                                    </div>
-                                    <div className="text-sm text-muted-foreground">
-                                        {item.sublabel}
-                                    </div>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-        </>
+      // Header entrance & scroll-direction hide/reveal
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(header, {
+          y: -28,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power3.out",
+        });
+
+        let hidden = false;
+        const dirTrigger = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            const scrollY = self.scroll();
+            setIsScrolled(scrollY > 36);
+
+            if (mobileMenuOpenRef.current) return;
+            if (scrollY > 140 && self.direction === 1 && !hidden) {
+              hidden = true;
+              gsap.to(header, {
+                yPercent: -115,
+                duration: 0.35,
+                ease: "power2.out",
+                overwrite: "auto",
+              });
+            } else if ((self.direction === -1 || scrollY <= 140) && hidden) {
+              hidden = false;
+              gsap.to(header, {
+                yPercent: 0,
+                duration: 0.35,
+                ease: "power3.out",
+                overwrite: "auto",
+              });
+            }
+          },
+        });
+
+        return () => dirTrigger.kill();
+      });
+
+      // Exact section scroll-spy covering full .pin-spacer spans of pinned sections
+      type SectionSpan = { id: string; start: number; end: number };
+      let sectionSpans: SectionSpan[] = [];
+      const trackedIds = ["hero", ...NAV_ITEMS.map((item) => item.id)];
+
+      const computeSectionSpans = () => {
+        const scrollY = window.scrollY;
+        sectionSpans = trackedIds
+          .map((id) => {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const box = el.closest<HTMLElement>(".pin-spacer") ?? el;
+            const start = box.getBoundingClientRect().top + scrollY;
+            return {
+              id,
+              start,
+              end: start + box.offsetHeight,
+            };
+          })
+          .filter((item): item is SectionSpan => item !== null)
+          .sort((a, b) => a.start - b.start);
+      };
+
+      const syncActiveSection = (scrollY: number) => {
+        if (isNavigatingRef.current) return;
+        if (!sectionSpans.length) computeSectionSpans();
+        if (!sectionSpans.length) return;
+
+        if (scrollY < 40) {
+          setActiveSection((prev) => (prev === "" ? prev : ""));
+          return;
+        }
+
+        const docBottom =
+          window.innerHeight + scrollY >=
+          document.documentElement.scrollHeight - 40;
+        if (docBottom) {
+          setActiveSection((prev) => (prev === "contact" ? prev : "contact"));
+          return;
+        }
+
+        const probeY = scrollY + window.innerHeight * 0.35;
+        let currentId = "";
+
+        for (const span of sectionSpans) {
+          if (probeY >= span.start) {
+            currentId = span.id === "hero" ? "" : span.id;
+          } else {
+            break;
+          }
+        }
+
+        setActiveSection((prev) => (prev === currentId ? prev : currentId));
+      };
+
+      const cancelProgrammaticNav = () => {
+        if (!isNavigatingRef.current) return;
+        isNavigatingRef.current = false;
+        if (navTimerRef.current !== null) {
+          window.clearTimeout(navTimerRef.current);
+          navTimerRef.current = null;
+        }
+      };
+
+      const onRefresh = () => {
+        computeSectionSpans();
+        syncActiveSection(window.scrollY);
+      };
+
+      ScrollTrigger.addEventListener("refresh", onRefresh);
+      window.addEventListener("wheel", cancelProgrammaticNav, { passive: true });
+      window.addEventListener("touchstart", cancelProgrammaticNav, {
+        passive: true,
+      });
+      const rafId = window.requestAnimationFrame(onRefresh);
+
+      const spyTrigger = ScrollTrigger.create({
+        start: 0,
+        end: "max",
+        refreshPriority: -2,
+        onUpdate: (self) => {
+          syncActiveSection(self.scroll());
+        },
+      });
+
+      return () => {
+        cancelProgrammaticNav();
+        window.cancelAnimationFrame(rafId);
+        ScrollTrigger.removeEventListener("refresh", onRefresh);
+        window.removeEventListener("wheel", cancelProgrammaticNav);
+        window.removeEventListener("touchstart", cancelProgrammaticNav);
+        spyTrigger.kill();
+        mm.revert();
+      };
+    },
+    { scope: headerRef }
+  );
+
+  // Mobile menu GSAP entrance
+  useEffect(() => {
+    const overlay = mobileOverlayRef.current;
+    if (!overlay) return;
+
+    if (isMobileMenuOpen) {
+      lenis?.stop();
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const items = overlay.querySelectorAll(".mobile-nav-item");
+
+      if (reduced) {
+        gsap.set(overlay, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)" });
+        gsap.set(items, { opacity: 1, y: 0 });
+        return;
+      }
+
+      gsap.fromTo(
+        overlay,
+        { autoAlpha: 0, clipPath: "inset(0% 0% 100% 0%)" },
+        {
+          autoAlpha: 1,
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.42,
+          ease: "power3.inOut",
+        }
+      );
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.4,
+          stagger: 0.055,
+          delay: 0.14,
+          ease: "power3.out",
+        }
+      );
+    } else {
+      lenis?.start();
+      gsap.to(overlay, {
+        autoAlpha: 0,
+        duration: 0.22,
+        ease: "power2.in",
+      });
+    }
+  }, [isMobileMenuOpen, lenis]);
+
+  const scrollToSection = (id: string) => {
+    setIsMobileMenuOpen(false);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const finishNav = () => {
+      isNavigatingRef.current = false;
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
+    };
+
+    const startNav = (targetActive: string, targetY: number) => {
+      setActiveSection(targetActive);
+      if (lenis && !reduced) {
+        isNavigatingRef.current = true;
+        if (navTimerRef.current !== null) {
+          window.clearTimeout(navTimerRef.current);
+        }
+        navTimerRef.current = window.setTimeout(finishNav, 1250);
+        lenis.start();
+        lenis.scrollTo(targetY, {
+          duration: 1.05,
+          onComplete: finishNav,
+        });
+      } else {
+        finishNav();
+        window.scrollTo({
+          top: targetY,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      }
+    };
+
+    if (id === "top") {
+      startNav("", 0);
+      return;
+    }
+
+    const rawTarget = document.getElementById(id);
+    if (!rawTarget) return;
+    const box = rawTarget.closest<HTMLElement>(".pin-spacer") ?? rawTarget;
+    const targetY = Math.max(
+      0,
+      Math.ceil(box.getBoundingClientRect().top + window.scrollY) + 1
     );
+
+    startNav(id, targetY);
+  };
+
+  return (
+    <>
+      <ScrollProgress />
+
+      <header
+        ref={headerRef}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300",
+          isScrolled
+            ? "bg-background/85 backdrop-blur-xl border-b border-border/80"
+            : "bg-gradient-to-b from-background/80 to-transparent"
+        )}
+      >
+        <nav
+          aria-label="Main navigation"
+          className="mx-auto flex h-[74px] max-w-6xl items-center justify-between px-4 sm:px-8"
+        >
+          <Magnetic strength={0.25}>
+            <button
+              onClick={() => scrollToSection("top")}
+              className="flex items-center gap-2.5 text-left cursor-pointer"
+              aria-label="Scroll to top"
+            >
+              <span className="brand-mark">&lt;</span>
+              <span className="font-mono text-base sm:text-lg font-bold tracking-wider text-primary hover:text-glow transition-all">
+                &lt;3ATEF/&gt;
+              </span>
+            </button>
+          </Magnetic>
+
+          {/* Desktop nav with sliding GSAP pill */}
+          <div
+            ref={navContainerRef}
+            className="relative hidden md:flex items-center gap-1 rounded-full border border-border/80 bg-card/65 p-1.5 backdrop-blur-md"
+          >
+            <div
+              ref={pillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-1.5 bottom-1.5 rounded-full bg-primary/15 border border-primary/40 opacity-0"
+            />
+            {NAV_ITEMS.map((item) => {
+              const Icon = ICON_MAP[item.id as keyof typeof ICON_MAP];
+              const isActive = activeSection === item.id;
+              return (
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[item.id] = el;
+                  }}
+                >
+                  <Magnetic strength={0.18}>
+                    <button
+                      onClick={() => scrollToSection(item.id)}
+                      className={cn(
+                        "relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer",
+                        isActive
+                          ? "text-primary"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{item.label}</span>
+                    </button>
+                  </Magnetic>
+                </div>
+              );
+            })}
+          </div>
+
+          <Magnetic strength={0.25} className="hidden md:inline-block">
+            <button
+              onClick={() => scrollToSection("contact")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-primary-foreground transition-all hover:brightness-110 glow-amber cursor-pointer"
+            >
+              CONNECT <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </Magnetic>
+
+          {/* Mobile toggle */}
+          <button
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card/90 text-primary backdrop-blur-md transition-colors hover:border-primary/50 md:hidden cursor-pointer"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </nav>
+      </header>
+
+      {/* Mobile Full-Screen GSAP Overlay */}
+      <div
+        ref={mobileOverlayRef}
+        className={cn(
+          "fixed inset-0 z-40 flex flex-col justify-center bg-background/96 px-6 backdrop-blur-xl md:hidden invisible opacity-0",
+          isMobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        )}
+        aria-hidden={!isMobileMenuOpen}
+      >
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+          {NAV_ITEMS.map((item, i) => {
+            const Icon = ICON_MAP[item.id as keyof typeof ICON_MAP];
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className={cn(
+                  "mobile-nav-item flex items-center justify-between rounded-xl border px-5 py-4 font-mono tracking-wider transition-colors cursor-pointer",
+                  isActive
+                    ? "border-primary/60 bg-primary/10 text-primary glow-amber"
+                    : "border-border bg-card/60 text-foreground hover:border-primary/40"
+                )}
+              >
+                <div className="flex items-center gap-4">
+                  <Icon className="h-5 w-5 text-primary" />
+                  <div className="text-left">
+                    <div className="text-sm font-bold uppercase">
+                      {item.label}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {item.sublabel}
+                    </div>
+                  </div>
+                </div>
+                <span className="text-xs text-primary/60">0{i + 1}</span>
+              </button>
+            );
+          })}
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="mobile-nav-item mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-primary font-mono text-xs font-bold tracking-wider text-primary-foreground glow-amber cursor-pointer"
+          >
+            SEND TRANSMISSION <ArrowUpRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
 }

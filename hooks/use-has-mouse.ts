@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
 
 function useHasMouse() {
-    const [hasMouse, setHasMouse] = useState(false);
+  const [hasMouse, setHasMouse] = useState(false);
 
-    useEffect(() => {
-        setHasMouse(window.matchMedia("(pointer: fine)").matches);
-    }, []);
+  useEffect(() => {
+    const fineMq = window.matchMedia("(pointer: fine)");
+    const anyFineMq = window.matchMedia("(any-pointer: fine)");
 
-    return hasMouse;
+    const update = () => {
+      setHasMouse(fineMq.matches || anyFineMq.matches);
+    };
+
+    update();
+    fineMq.addEventListener("change", update);
+    anyFineMq.addEventListener("change", update);
+
+    return () => {
+      fineMq.removeEventListener("change", update);
+      anyFineMq.removeEventListener("change", update);
+    };
+  }, []);
+
+  return hasMouse;
 }
 
 export default useHasMouse;

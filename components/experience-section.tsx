@@ -1,185 +1,274 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useRef } from "react";
+import { Check, Calendar, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const experiences = [
-  {
-    chapter: "Chapter 1",
-    title: "Computer Engineering Student",
-    company: "Faculty of Engineering, Helwan University",
-    period: "2023 - 2028",
-    description:
-      "Pursuing a degree in Computer Engineering with a focus on software development and systems architecture. Engaging in various projects and internships to enhance practical skills.",
-    achievements: ["Distinction Grade", "Mentor at FEHU-CPC"],
-    status: "CURRENT QUEST",
-  },
-  {
-    chapter: "Chapter 2",
-    title: "Freelance Web Developer",
-    company: "Self-Employed",
-    period: "2025 - Currently",
-    description:
-      "Providing web development services to clients, focusing on building responsive and user-friendly websites using modern technologies.",
-    achievements: [
-      "Client satisfaction",
-      "Diverse project experience",
-      "Time management",
-    ],
-    status: "CURRENT QUEST",
-  },
-  {
-    chapter: "Chapter 3",
-    title: "MEAN Stack Developer",
-    company: "Natiional Technology Institute (NTI)",
-    period: "JUL 2026",
-    description:
-      "Specializing in the MEAN stack (MongoDB, Express.js, Angular, Node.js) for full-stack web development. Gained experience in building scalable and maintainable web applications.",
-    achievements: [
-      "Angular development",
-      "Freelancing experience",
-      "Project deployment",
-    ],
-    status: "COMPLETED",
-  },
-  {
-    chapter: "Chapter 4",
-    title: "React Frontend Developer",
-    company: "Digital Egypt Pioneers Initiative (DEPI)",
-    period: "JUN 2025 - DEC 2025",
-    description:
-      "Learned about React and frontend development through hands-on projects and mentorship. Contributed to building user interfaces for web applications.",
-    achievements: [
-      "Team collaboration",
-      "UI/UX best practices",
-      "Project deployment",
-    ],
-    status: "COMPLETED",
-  },
-];
+import { gsap, useGSAP } from "@/lib/gsap";
+import { EXPERIENCES } from "@/lib/portfolio-data";
+import { SplitReveal } from "@/components/animations/split-reveal";
+import { Reveal, RevealBatch } from "@/components/animations/reveal";
 
 export function ExperienceSection() {
-  const [visibleItems, setVisibleItems] = useState<number[]>([]);
-  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rootRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = Number(entry.target.getAttribute("data-index"));
-            setVisibleItems((prev) => [...new Set([...prev, index])]);
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const track = trackRef.current;
+      if (!root || !track) return;
+
+      const mm = gsap.matchMedia();
+
+      // Desktop: Horizontal Scroll Pin with 3D Perspective Chapter Cards
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const panels = gsap.utils.toArray<HTMLElement>(".exp-panel", track);
+          const getDistance = () =>
+            Math.max(0, track.scrollWidth - window.innerWidth);
+
+          const horizontalTween = gsap.to(track, {
+            x: () => -getDistance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: () => `+=${getDistance()}`,
+              pin: true,
+              scrub: 0.85,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          if (progressRef.current) {
+            gsap.to(progressRef.current, {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: root,
+                start: "top top",
+                end: () => `+=${getDistance()}`,
+                scrub: 0.85,
+                invalidateOnRefresh: true,
+              },
+            });
           }
-        });
-      },
-      { threshold: 0.3 },
-    );
 
-    itemRefs.current.forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
+          panels.forEach((panel) => {
+            const card = panel.querySelector<HTMLElement>(".exp-card-surface");
+            const bgNum = panel.querySelector<HTMLElement>(".exp-bg-num");
 
-    return () => observer.disconnect();
-  }, []);
+            if (card) {
+              gsap.fromTo(
+                card,
+                {
+                  rotateY: -18,
+                  z: -80,
+                  opacity: 0.4,
+                  transformPerspective: 1100,
+                },
+                {
+                  rotateY: 0,
+                  z: 0,
+                  opacity: 1,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left 88%",
+                    end: "left 45%",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+
+            if (bgNum) {
+              gsap.fromTo(
+                bgNum,
+                { x: 32 },
+                {
+                  x: -32,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+          });
+        }
+      );
+
+      return () => mm.revert();
+    },
+    { scope: rootRef }
+  );
 
   return (
-    <section id="experience" className="relative py-24 px-4 md:px-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Section header */}
-        <div className="mb-16 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg mb-4">
-            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="font-mono text-sm text-primary tracking-wider">
-              STORY PROGRESSION
-            </span>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Experience
-          </h2>
-          <p className="text-muted-foreground font-mono">
-            The chapters of my development journey
-          </p>
-        </div>
+    <section
+      ref={rootRef}
+      id="experience"
+      className="relative border-b border-border/60 bg-card/25 py-20 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:overflow-hidden lg:pt-20 lg:pb-6"
+    >
+      <div className="career-grid pointer-events-none absolute inset-0 opacity-50" />
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Vertical line */}
-          <div className="absolute left-1.75 md:left-1/2 top-0 bottom-0 w-px bg-border md:-translate-x-1/2" />
-
-          {experiences.map((exp, index) => (
-            <div
-              key={index}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              data-index={index}
-              className={cn(
-                "relative mb-12 transition-all duration-700",
-                visibleItems.includes(index)
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-10",
-              )}
-            >
-              <div
-                className={cn(
-                  "md:w-1/2",
-                  index % 2 === 0 ? "md:pr-12 md:ml-auto" : "md:pl-12",
-                )}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col justify-center px-4 sm:px-8 lg:px-0">
+        {/* Header */}
+        <header className="mb-10 lg:mb-8 lg:px-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Reveal direction="down">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-1.5">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+                  <span className="font-mono text-xs sm:text-sm tracking-wider text-primary">
+                    STORY PROGRESSION
+                  </span>
+                </div>
+              </Reveal>
+              <SplitReveal
+                as="h2"
+                type="words"
+                className="text-4xl font-bold tracking-tight text-foreground md:text-5xl"
               >
-                {/* Timeline dot */}
-                <div
+                Experience
+              </SplitReveal>
+              <p className="mt-2 font-mono text-sm text-muted-foreground">
+                The chapters of my development journey
+              </p>
+            </div>
+
+            <div className="hidden items-center gap-2 pb-1 font-mono text-xs uppercase tracking-[0.16em] text-primary/80 lg:flex">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+              Scroll to progress story →
+            </div>
+          </div>
+        </header>
+
+        {/* Desktop Horizontal Pinned Track / Mobile Vertical Timeline */}
+        <RevealBatch
+          selector=".exp-mobile-card"
+          className="relative"
+        >
+          {/* Mobile vertical timeline rail */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-2 left-3 top-2 w-px bg-border lg:hidden"
+          />
+
+          <div
+            ref={trackRef}
+            className="flex flex-col gap-6 pl-8 lg:w-max lg:flex-row lg:gap-8 lg:pl-[14vw] lg:pr-[14vw]"
+          >
+            {EXPERIENCES.map((exp) => (
+              <article
+                key={exp.code}
+                className="exp-panel exp-mobile-card relative w-full lg:w-[min(66vw,740px)] lg:shrink-0"
+              >
+                {/* Mobile timeline dot */}
+                <span
+                  aria-hidden="true"
                   className={cn(
-                    "absolute left-0 md:left-1/2 w-4 h-4 rounded-full border-2 bg-background md:-translate-x-1/2",
+                    "absolute -left-[26px] top-7 h-3.5 w-3.5 rounded-full border-2 lg:hidden",
                     exp.status === "CURRENT QUEST"
-                      ? "border-primary bg-primary"
-                      : "border-muted-foreground",
+                      ? "border-primary bg-primary shadow-[0_0_10px_var(--primary)]"
+                      : "border-muted-foreground bg-background"
                   )}
                 />
 
-                {/* Content card */}
-                <div className="ml-8 md:ml-0 p-6 bg-card border border-border rounded-lg hover:border-primary/50 transition-colors">
-                  {/* Chapter badge */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-xs text-primary tracking-wider">
-                      {exp.chapter}
-                    </span>
-                    <span
-                      className={cn(
-                        "px-2 py-1 text-xs font-mono rounded",
-                        exp.status === "CURRENT QUEST"
-                          ? "bg-primary/20 text-primary"
-                          : "bg-secondary text-secondary-foreground",
-                      )}
-                    >
-                      {exp.status}
-                    </span>
+                <div className="exp-card-surface relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-6 shadow-xl shadow-black/30 backdrop-blur-md transition-colors hover:border-primary/45 sm:p-8 lg:min-h-[380px]">
+                  {/* Giant watermark number */}
+                  <div
+                    aria-hidden="true"
+                    className="exp-bg-num pointer-events-none absolute right-6 top-1 select-none font-mono text-[88px] sm:text-[128px] font-bold leading-none text-primary/[0.07]"
+                  >
+                    {exp.code}
                   </div>
 
-                  <h3 className="text-xl font-bold text-foreground">
-                    {exp.title}
-                  </h3>
-                  <div className="text-muted-foreground font-mono text-sm mt-1">
-                    {exp.company} • {exp.period}
-                  </div>
+                  <div className="relative z-10">
+                    {/* Chapter + Status */}
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-md border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-bold tracking-wider text-primary">
+                        {exp.chapter.toUpperCase()}
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] tracking-wider",
+                          exp.status === "CURRENT QUEST"
+                            ? "border-primary/40 bg-primary/15 text-primary"
+                            : "border-border bg-secondary/70 text-secondary-foreground"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-1.5 w-1.5 rounded-full",
+                            exp.status === "CURRENT QUEST"
+                              ? "bg-primary animate-pulse"
+                              : "bg-muted-foreground"
+                          )}
+                        />
+                        {exp.status}
+                      </span>
+                    </div>
 
-                  <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-                    {exp.description}
-                  </p>
+                    {/* Title & Meta */}
+                    <h3 className="text-2xl sm:text-3xl font-bold text-foreground">
+                      {exp.title}
+                    </h3>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs sm:text-sm text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="h-3.5 w-3.5 text-primary" />
+                        {exp.company}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-primary/90">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {exp.period}
+                      </span>
+                    </div>
+
+                    <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+                      {exp.description}
+                    </p>
+                  </div>
 
                   {/* Achievements */}
-                  <div className="mt-4 space-y-2">
-                    {exp.achievements.map((achievement, i) => (
-                      <div key={i} className="flex items-center gap-2 text-sm">
-                        <Check className="w-4 h-4 text-primary" />
-                        <span className="text-foreground">{achievement}</span>
-                      </div>
+                  <div className="relative z-10 mt-6 flex flex-wrap gap-2.5 border-t border-border/70 pt-4">
+                    {exp.achievements.map((achievement) => (
+                      <span
+                        key={achievement}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-secondary/60 px-3 py-1.5 font-mono text-xs text-foreground"
+                      >
+                        <Check className="h-3.5 w-3.5 text-primary" />
+                        {achievement}
+                      </span>
                     ))}
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              </article>
+            ))}
+          </div>
+        </RevealBatch>
+
+        {/* Desktop Scrubbed Progress Rail */}
+        <div className="mt-8 hidden px-16 lg:block">
+          <div className="mb-2 flex items-center justify-between font-mono text-[11px] tracking-widest text-muted-foreground">
+            <span>CH 01 // HELWAN</span>
+            <span className="text-primary">TIMELINE PROGRESS</span>
+            <span>CH 04 // DEPI</span>
+          </div>
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-border">
+            <div
+              ref={progressRef}
+              className="h-full w-full origin-left scale-x-0 bg-primary shadow-[0_0_12px_var(--primary)]"
+            />
+          </div>
         </div>
       </div>
     </section>

@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Game-themed dark portfolio - GTA/RDR inspired */
+/* Game-themed dark portfolio - GTA/RDR inspired (d53c572 color tokens preserved) */
 :root {
   --background: oklch(0.12 0.01 250);
   --foreground: oklch(0.95 0.01 90);
@@ -76,8 +76,8 @@
 }
 
 @theme inline {
-  --font-sans: "Rajdhani", "Geist Fallback";
-  --font-mono: "Share Tech Mono", "Geist Mono Fallback";
+  --font-sans: var(--font-rajdhani), "Rajdhani", "Geist Fallback", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-mono-tech), "Share Tech Mono", "Geist Mono Fallback", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -120,14 +120,33 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    position: relative;
+  }
   body {
     @apply bg-background text-foreground;
+    position: relative;
   }
+}
+
+/* Lenis smooth scroll base */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -143,37 +162,330 @@
   background: var(--primary);
 }
 
-/* Glow effects */
+/* Signature Glow & HUD Tokens */
 .glow-amber {
   box-shadow: 0 0 20px rgba(217, 119, 6, 0.3), 0 0 40px rgba(217, 119, 6, 0.1);
 }
 
 .text-glow {
-  text-shadow: 0 0 10px rgba(217, 119, 6, 0.5), 0 0 20px rgba(217, 119, 6, 0.3);
+  text-shadow: 0 0 12px color-mix(in oklch, var(--primary) 55%, transparent),
+    0 0 24px color-mix(in oklch, var(--primary) 28%, transparent);
 }
 
-@keyframes float {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(var(--x1), var(--y1)); }
-    50% { transform: translate(var(--x2), var(--y2)); }
-    75% { transform: translate(var(--x3), var(--y3)); }
+.availability-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #54a981;
+  box-shadow: 0 0 0 4px color-mix(in oklch, #54a981 16%, transparent);
 }
 
-.animate-float {
-    animation: float var(--float-duration, 6s) ease-in-out infinite;
+.brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--primary) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
 }
 
-/* Scanline effect */
-.scanlines::after {
+/* 3D Hero Fallback Poster (reduced motion / low-core / no-WebGL) */
+.orb-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.orb-fallback::before {
+  content: "";
+  width: clamp(240px, 34vw, 440px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 30%, color-mix(in oklch, var(--primary) 78%, white) 0%, transparent 45%),
+    radial-gradient(circle at 68% 68%, var(--accent) 0%, transparent 55%),
+    radial-gradient(circle at center, color-mix(in oklch, var(--primary) 42%, transparent), color-mix(in oklch, var(--background) 92%, black) 72%);
+  border: 1px solid color-mix(in oklch, var(--primary) 35%, transparent);
+  box-shadow:
+    inset 0 0 60px color-mix(in oklch, var(--primary) 28%, transparent),
+    0 0 90px color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+/* Trendy Editorial & 3D Utilities */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklch, var(--foreground) 28%, transparent);
+}
+
+.text-outline-primary {
+  color: transparent;
+  -webkit-text-stroke: 1.25px color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.tilt-card-surface {
+  transform-style: preserve-3d;
+}
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    280px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    color-mix(in oklch, var(--primary) 22%, transparent),
+    transparent 70%
+  );
+}
+
+.tilt-card-surface:hover .tilt-glare {
+  opacity: 1;
+}
+
+/* Arsenal module CSS hover & spotlight (no per-card React state on pointer move) */
+.skill-module {
+  --chip-color: var(--primary);
+  --spot-x: -999px;
+  --spot-y: -999px;
+  border-color: color-mix(in oklch, var(--border) 85%, transparent);
+  background-color: color-mix(in oklch, var(--card) 72%, transparent);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.skill-module::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.1) 2px,
-    rgba(0, 0, 0, 0.1) 4px
-  );
+  border-radius: inherit;
   pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    200px circle at var(--spot-x) var(--spot-y),
+    color-mix(in srgb, var(--chip-color) 16%, transparent),
+    transparent 75%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.skill-module:hover,
+.skill-module[data-active="true"] {
+  border-color: color-mix(in srgb, var(--chip-color) 60%, transparent);
+  background-color: color-mix(in srgb, var(--chip-color) 9%, var(--card));
+}
+
+.skill-module:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -8px color-mix(in srgb, var(--chip-color) 28%, transparent);
+}
+
+.skill-module[data-active="true"] {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--chip-color) 32%, transparent),
+    0 12px 24px -10px color-mix(in srgb, var(--chip-color) 24%, transparent);
+}
+
+.skill-module:hover::before {
+  opacity: 1;
+}
+
+.skill-module .skill-module-rim {
+  background: linear-gradient(90deg, transparent, var(--chip-color), transparent);
+  opacity: 0.22;
+  transition: opacity 0.22s ease;
+}
+
+.skill-module:hover .skill-module-rim,
+.skill-module[data-active="true"] .skill-module-rim {
+  opacity: 0.95;
+}
+
+.skill-module .skill-module-icon-wrap {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.skill-module:hover .skill-module-icon-wrap,
+.skill-module[data-active="true"] .skill-module-icon-wrap {
+  background-color: color-mix(in srgb, var(--chip-color) 15%, transparent);
+  border-color: color-mix(in srgb, var(--chip-color) 40%, transparent);
+  transform: scale(1.06);
+}
+
+.skill-module .skill-module-dot {
+  background-color: var(--chip-color);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.skill-module:hover .skill-module-dot,
+.skill-module[data-active="true"] .skill-module-dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 8px var(--chip-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-module:hover {
+    transform: none;
+  }
+}
+
+/* Ambient grid & subtle noise */
+.career-grid {
+  background: radial-gradient(
+    circle at 50% 30%,
+    color-mix(in oklch, var(--primary) 8%, transparent),
+    transparent 70%
+  );
+}
+
+.noise-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  opacity: 0.03;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 0);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Pure GSAP Custom Cursor (hides native OS cursor/I-beam only while active) */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border: 1.5px solid color-mix(in oklch, var(--primary) 65%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cursor-reticle-ticks {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px dashed color-mix(in oklch, var(--primary) 26%, transparent);
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.28s ease;
+}
+
+.cursor-ring[data-state="hover"] {
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-color: color-mix(in oklch, var(--primary) 95%, transparent);
+  background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+  box-shadow: 0 0 18px color-mix(in oklch, var(--primary) 26%, transparent);
+}
+
+.cursor-ring[data-state="hover"] .cursor-reticle-ticks {
+  transform: rotate(45deg) scale(1.06);
+  opacity: 1;
+}
+
+.cursor-ring[data-state="text"] {
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
+  border-color: color-mix(in oklch, var(--primary) 85%, transparent);
+  background-color: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+
+.cursor-ring[data-state="text"] .cursor-reticle-ticks {
+  opacity: 0;
+}
+
+.cursor-ring[data-state="view"] {
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  margin-top: -30px;
+  border-color: var(--primary);
+  background-color: color-mix(in oklch, var(--primary) 90%, transparent);
+  color: var(--primary-foreground);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--primary) 42%, transparent);
+}
+
+.cursor-ring[data-state="view"] .cursor-reticle-ticks {
+  opacity: 0.9;
+  transform: scale(1.08);
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cursor-dot-core {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow:
+    0 0 10px var(--primary),
+    0 0 18px color-mix(in oklch, var(--primary) 60%, transparent);
+}
+
+.cursor-dot[data-state="text"] .cursor-dot-core {
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  margin-top: -8px;
+  border-radius: 9999px;
 }
