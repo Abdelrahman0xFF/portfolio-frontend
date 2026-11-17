@@ -27,6 +27,7 @@ export default function Cursor() {
     let visible = false;
     let isTouchMode = false;
     let currentState: CursorState = "default";
+    let lastTarget: HTMLElement | null = null;
 
     const show = () => {
       if (isTouchMode) {
@@ -60,6 +61,9 @@ export default function Cursor() {
     };
 
     const updateTargetState = (target: HTMLElement | null) => {
+      if (target === lastTarget) return;
+      lastTarget = target;
+
       const viewTarget = target?.closest<HTMLElement>("[data-cursor]");
       if (viewTarget) {
         setCursorState("view", viewTarget.dataset.cursor || "VIEW");
@@ -102,11 +106,6 @@ export default function Cursor() {
       movePointer(e.clientX, e.clientY, e.target as HTMLElement | null);
     };
 
-    const onMouseMove = (e: MouseEvent) => {
-      if (isTouchMode) return;
-      movePointer(e.clientX, e.clientY, e.target as HTMLElement | null);
-    };
-
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       gsap.to(ring, { scale: 0.82, duration: 0.1, overwrite: "auto" });
@@ -132,7 +131,6 @@ export default function Cursor() {
     const onBlur = () => hide();
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("blur", onBlur);
@@ -141,7 +139,6 @@ export default function Cursor() {
     return () => {
       rootEl.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("blur", onBlur);

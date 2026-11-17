@@ -26,9 +26,15 @@ export function Magnetic({
 
     const xTo = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
+    let cachedRect: DOMRect | null = null;
+
+    const onEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
 
     const onMove = (e: MouseEvent) => {
-      const rect = el.getBoundingClientRect();
+      const rect = cachedRect ?? el.getBoundingClientRect();
+      cachedRect = rect;
       const relX = e.clientX - (rect.left + rect.width / 2);
       const relY = e.clientY - (rect.top + rect.height / 2);
       xTo(relX * strength);
@@ -36,6 +42,7 @@ export function Magnetic({
     };
 
     const onLeave = () => {
+      cachedRect = null;
       gsap.to(el, {
         x: 0,
         y: 0,
@@ -44,10 +51,12 @@ export function Magnetic({
       });
     };
 
+    el.addEventListener("mouseenter", onEnter, { passive: true });
     el.addEventListener("mousemove", onMove, { passive: true });
     el.addEventListener("mouseleave", onLeave);
 
     return () => {
+      el.removeEventListener("mouseenter", onEnter);
       el.removeEventListener("mousemove", onMove);
       el.removeEventListener("mouseleave", onLeave);
     };

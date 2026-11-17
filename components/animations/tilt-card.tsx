@@ -31,9 +31,15 @@ export function TiltCard({
     gsap.set(el, { transformPerspective: 900 });
     const rxTo = gsap.quickTo(el, "rotateX", { duration: 0.35, ease: "power3.out" });
     const ryTo = gsap.quickTo(el, "rotateY", { duration: 0.35, ease: "power3.out" });
+    let cachedRect: DOMRect | null = null;
+
+    const onEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
 
     const onMove = (e: MouseEvent) => {
-      const rect = el.getBoundingClientRect();
+      const rect = cachedRect ?? el.getBoundingClientRect();
+      cachedRect = rect;
       const px = (e.clientX - rect.left) / rect.width;
       const py = (e.clientY - rect.top) / rect.height;
 
@@ -47,14 +53,17 @@ export function TiltCard({
     };
 
     const onLeave = () => {
+      cachedRect = null;
       rxTo(0);
       ryTo(0);
     };
 
+    el.addEventListener("mouseenter", onEnter, { passive: true });
     el.addEventListener("mousemove", onMove, { passive: true });
     el.addEventListener("mouseleave", onLeave);
 
     return () => {
+      el.removeEventListener("mouseenter", onEnter);
       el.removeEventListener("mousemove", onMove);
       el.removeEventListener("mouseleave", onLeave);
     };

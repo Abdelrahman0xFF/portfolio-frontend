@@ -89,12 +89,17 @@ export function GameNavigation() {
         });
 
         let hidden = false;
+        let lastScrolled = false;
         const dirTrigger = ScrollTrigger.create({
           start: 0,
           end: "max",
           onUpdate: (self) => {
             const scrollY = self.scroll();
-            setIsScrolled(scrollY > 36);
+            const nextScrolled = scrollY > 36;
+            if (nextScrolled !== lastScrolled) {
+              lastScrolled = nextScrolled;
+              setIsScrolled(nextScrolled);
+            }
 
             if (mobileMenuOpenRef.current) return;
             if (scrollY > 140 && self.direction === 1 && !hidden) {
@@ -123,10 +128,14 @@ export function GameNavigation() {
       // Exact section scroll-spy covering full .pin-spacer spans of pinned sections
       type SectionSpan = { id: string; start: number; end: number };
       let sectionSpans: SectionSpan[] = [];
+      let cachedViewHeight = window.innerHeight;
+      let cachedDocHeight = document.documentElement.scrollHeight;
       const trackedIds = ["hero", ...NAV_ITEMS.map((item) => item.id)];
 
       const computeSectionSpans = () => {
         const scrollY = window.scrollY;
+        cachedViewHeight = window.innerHeight;
+        cachedDocHeight = document.documentElement.scrollHeight;
         sectionSpans = trackedIds
           .map((id) => {
             const el = document.getElementById(id);
@@ -153,15 +162,13 @@ export function GameNavigation() {
           return;
         }
 
-        const docBottom =
-          window.innerHeight + scrollY >=
-          document.documentElement.scrollHeight - 40;
+        const docBottom = cachedViewHeight + scrollY >= cachedDocHeight - 40;
         if (docBottom) {
           setActiveSection((prev) => (prev === "contact" ? prev : "contact"));
           return;
         }
 
-        const probeY = scrollY + window.innerHeight * 0.35;
+        const probeY = scrollY + cachedViewHeight * 0.35;
         let currentId = "";
 
         for (const span of sectionSpans) {

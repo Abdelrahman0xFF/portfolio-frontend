@@ -94,17 +94,20 @@ function SkillModuleCard({
   onInspect: (name: string) => void;
 }) {
   const cardRef = useRef<HTMLButtonElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const Icon = SKILL_ICON_MAP[skill.name];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     const el = cardRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const rect = rectRef.current ?? el.getBoundingClientRect();
+    rectRef.current = rect;
     el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
     el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
   };
 
   const handleMouseLeave = () => {
+    rectRef.current = null;
     const el = cardRef.current;
     if (!el) return;
     el.style.setProperty("--spot-x", "-999px");
@@ -121,7 +124,12 @@ function SkillModuleCard({
       aria-pressed={isActive}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onMouseEnter={() => onInspect(skill.name)}
+      onMouseEnter={() => {
+        if (cardRef.current) {
+          rectRef.current = cardRef.current.getBoundingClientRect();
+        }
+        onInspect(skill.name);
+      }}
       onFocus={() => onInspect(skill.name)}
       onClick={() => onInspect(skill.name)}
       style={
@@ -131,7 +139,7 @@ function SkillModuleCard({
         } as React.CSSProperties
       }
       className={cn(
-        "skill-module group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-3.5 sm:p-4 text-left backdrop-blur-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
+        "skill-module group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-3.5 sm:p-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
         "min-h-[128px] sm:min-h-[136px] select-none"
       )}
     >
@@ -453,7 +461,7 @@ export function SkillsSection() {
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div
             ref={filterWrapRef}
-            className="relative grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-border/80 bg-card/70 p-1.5 backdrop-blur-md sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-1"
+            className="relative grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-border/80 bg-card/90 p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-1"
           >
             <div
               ref={activePillRef}
@@ -505,7 +513,7 @@ export function SkillsSection() {
           {/* Left Sticky Loadout Inspector Dossier */}
           <TiltCard
             maxTilt={5}
-            className="order-2 overflow-hidden rounded-2xl border border-primary/30 bg-card/85 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl lg:order-1 lg:sticky lg:top-24"
+            className="order-2 overflow-hidden rounded-2xl border border-primary/30 bg-card/95 p-5 shadow-2xl shadow-black/40 lg:order-1 lg:sticky lg:top-24"
           >
             {/* Inspector header */}
             <div className="mb-4 flex items-center justify-between font-mono text-[11px] tracking-widest text-primary">

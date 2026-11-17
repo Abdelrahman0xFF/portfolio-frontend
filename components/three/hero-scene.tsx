@@ -14,9 +14,14 @@ import {
 interface HeroSceneProps {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
+  onLowPerformance?: () => void;
 }
 
-export function HeroScene({ progressRef, isMobile }: HeroSceneProps) {
+export function HeroScene({
+  progressRef,
+  isMobile,
+  onLowPerformance,
+}: HeroSceneProps) {
   const orbGroupRef = useRef<THREE.Group>(null);
   const orbMeshRef = useRef<THREE.Mesh>(null);
   const pointsRef = useRef<THREE.Points>(null);
@@ -24,7 +29,7 @@ export function HeroScene({ progressRef, isMobile }: HeroSceneProps) {
   const { gl, camera } = useThree();
   const uniforms = useMemo(() => createOrbUniforms(), []);
 
-  const particleCount = isMobile ? 400 : 1500;
+  const particleCount = isMobile ? 160 : 480;
 
   const particleUniforms = useMemo(
     () => ({
@@ -59,6 +64,8 @@ export function HeroScene({ progressRef, isMobile }: HeroSceneProps) {
   const pointerTarget = useRef({ x: 0, y: 0 });
   const pointerSmooth = useRef({ x: 0, y: 0 });
   const scrollSmooth = useRef(0);
+  const slowFramesRef = useRef(0);
+  const fallbackTriggeredRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -74,6 +81,19 @@ export function HeroScene({ progressRef, isMobile }: HeroSceneProps) {
   }, []);
 
   useFrame((state, rawDelta) => {
+    if (!fallbackTriggeredRef.current && onLowPerformance) {
+      if (rawDelta > 0.055 && rawDelta < 0.25) {
+        slowFramesRef.current += 1;
+        if (slowFramesRef.current >= 36) {
+          fallbackTriggeredRef.current = true;
+          onLowPerformance();
+          return;
+        }
+      } else if (rawDelta <= 0.04) {
+        slowFramesRef.current = Math.max(0, slowFramesRef.current - 2);
+      }
+    }
+
     const delta = Math.min(rawDelta, 0.05);
     const elapsed = state.clock.elapsedTime;
 
@@ -151,7 +171,7 @@ export function HeroScene({ progressRef, isMobile }: HeroSceneProps) {
         position={[isMobile ? 0 : 1.55, isMobile ? 0.42 : 0.06, 0]}
       >
         <mesh ref={orbMeshRef}>
-          <icosahedronGeometry args={[1.55, isMobile ? 24 : 44]} />
+          <sphereGeometry args={[1.55, isMobile ? 36 : 64, isMobile ? 28 : 48]} />
           <shaderMaterial
             vertexShader={ORB_VERTEX_SHADER}
             fragmentShader={ORB_FRAGMENT_SHADER}

@@ -20,11 +20,19 @@ export function SpotlightCard({
   ...props
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+
+  function handleMouseEnter() {
+    if (cardRef.current) {
+      rectRef.current = cardRef.current.getBoundingClientRect();
+    }
+  }
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = cardRef.current;
     if (el) {
-      const rect = el.getBoundingClientRect();
+      const rect = rectRef.current ?? el.getBoundingClientRect();
+      rectRef.current = rect;
       el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
       el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
     }
@@ -32,6 +40,7 @@ export function SpotlightCard({
   }
 
   function handleMouseLeave(e: React.MouseEvent<HTMLDivElement>) {
+    rectRef.current = null;
     const el = cardRef.current;
     if (el) {
       el.style.setProperty("--spot-x", "-1000px");
@@ -43,10 +52,11 @@ export function SpotlightCard({
   return (
     <div
       ref={cardRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group relative rounded-2xl border border-border/80 bg-card/65 backdrop-blur-xl transition-all duration-300 hover:shadow-2xl hover:shadow-primary/5",
+        "group relative rounded-2xl border border-border/80 bg-card/92 transition-shadow duration-300 hover:shadow-2xl hover:shadow-primary/5",
         className
       )}
       style={

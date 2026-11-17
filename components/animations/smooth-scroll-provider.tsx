@@ -63,7 +63,7 @@ export function SmoothScrollProvider({
       ref={lenisRef}
       autoRaf={false}
       options={{
-        lerp: reducedMotion ? 1 : 0.09,
+        lerp: reducedMotion ? 1 : 0.1,
         smoothWheel: !reducedMotion,
         wheelMultiplier: 1,
       }}

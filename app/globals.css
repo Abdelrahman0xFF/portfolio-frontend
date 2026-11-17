@@ -263,7 +263,7 @@ html.lenis body {
   --spot-x: -999px;
   --spot-y: -999px;
   border-color: color-mix(in oklch, var(--border) 85%, transparent);
-  background-color: color-mix(in oklch, var(--card) 72%, transparent);
+  background-color: color-mix(in oklch, var(--card) 88%, transparent);
   transition:
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.22s ease,
@@ -366,6 +366,8 @@ html.lenis body {
   background-size: 24px 24px;
   pointer-events: none;
   z-index: 100;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 /* Pure GSAP Custom Cursor (hides native OS cursor/I-beam only while active) */

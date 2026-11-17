@@ -183,7 +183,7 @@ export function ExperienceSection() {
                   )}
                 />
 
-                <div className="exp-card-surface relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-6 shadow-xl shadow-black/30 backdrop-blur-md transition-colors hover:border-primary/45 sm:p-8 lg:min-h-[380px]">
+                <div className="exp-card-surface relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card/95 p-6 shadow-xl shadow-black/30 transition-colors hover:border-primary/45 sm:p-8 lg:min-h-[380px] will-change-transform">
                   {/* Giant watermark number */}
                   <div
                     aria-hidden="true"

@@ -140,7 +140,7 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         {/* Left Editorial-HUD Column */}
         <div className="hero-copy-layer will-change-transform">
-          <div className="hero-stagger mb-5 inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-4 py-1.5 font-mono text-xs tracking-[0.18em] text-primary backdrop-blur-sm">
+          <div className="hero-stagger mb-5 inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-4 py-1.5 font-mono text-xs tracking-[0.18em] text-primary">
             <span className="availability-dot" />
             <span>WELCOME, PLAYER</span>
           </div>
@@ -184,7 +184,7 @@ export function HeroSection() {
             <Magnetic strength={0.24}>
               <button
                 onClick={() => scrollTo("projects")}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border bg-card/70 px-6 py-3.5 font-mono text-sm tracking-wider text-foreground backdrop-blur-md transition-colors hover:border-primary/60 hover:text-primary cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border bg-card/85 px-6 py-3.5 font-mono text-sm tracking-wider text-foreground transition-colors hover:border-primary/60 hover:text-primary cursor-pointer"
               >
                 MISSION LOG
               </button>
@@ -199,7 +199,7 @@ export function HeroSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/85 transition-colors hover:border-primary/50 hover:text-primary"
               >
                 <FaGithub className="h-[18px] w-[18px]" />
               </a>
@@ -210,7 +210,7 @@ export function HeroSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/85 transition-colors hover:border-primary/50 hover:text-primary"
               >
                 <FaLinkedin className="h-[18px] w-[18px]" />
               </a>
@@ -228,7 +228,7 @@ export function HeroSection() {
             <TiltCard
               key={stat.label}
               maxTilt={8}
-              className="hero-stagger rounded-xl border border-primary/25 bg-card/70 p-3.5 sm:p-4 backdrop-blur-md transition-colors hover:border-primary/55"
+              className="hero-stagger rounded-xl border border-primary/25 bg-card/85 p-3.5 sm:p-4 transition-colors hover:border-primary/55"
             >
               <p className="font-mono text-[10px] tracking-widest text-muted-foreground">
                 0{idx + 1} // STAT

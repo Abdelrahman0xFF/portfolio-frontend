@@ -29,12 +29,15 @@ export function HeroCanvas({ progressRef }: HeroCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canRender3D, setCanRender3D] = useState(false);
   const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cores = navigator.hardwareConcurrency;
     const lowCores = typeof cores === "number" && cores > 0 && cores <= 2;
+    const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    const lowMemory = typeof deviceMemory === "number" && deviceMemory <= 2;
     const saveData =
       typeof navigator !== "undefined" &&
       "connection" in navigator &&
@@ -43,12 +46,49 @@ export function HeroCanvas({ progressRef }: HeroCanvasProps) {
           .connection?.saveData
       );
 
-    setIsMobile(window.innerWidth < 768);
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    setIsMobile(mobileMq.matches);
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mobileMq.addEventListener("change", onMobileChange);
 
-    if (!reduced && !lowCores && !saveData && checkWebGLSupport()) {
-      const id = window.requestAnimationFrame(() => setCanRender3D(true));
-      return () => window.cancelAnimationFrame(id);
+    let rafId: number | null = null;
+    let removePreloaderListener: (() => void) | null = null;
+
+    if (!reduced && !lowCores && !lowMemory && !saveData && checkWebGLSupport()) {
+      const mount3D = () => {
+        rafId = window.requestAnimationFrame(() => setCanRender3D(true));
+      };
+
+      const preloaderDone =
+        window.__preloaderDone ||
+        sessionStorage.getItem("3atef-intro") === "true";
+
+      if (preloaderDone) {
+        mount3D();
+      } else {
+        const onDone = () => {
+          window.removeEventListener("preloader:done", onDone);
+          mount3D();
+        };
+        window.addEventListener("preloader:done", onDone);
+        removePreloaderListener = () =>
+          window.removeEventListener("preloader:done", onDone);
+      }
     }
+
+    return () => {
+      mobileMq.removeEventListener("change", onMobileChange);
+      removePreloaderListener?.();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setTabVisible(!document.hidden);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
   useEffect(() => {
@@ -75,7 +115,7 @@ export function HeroCanvas({ progressRef }: HeroCanvasProps) {
       {canRender3D ? (
         <HeroStage
           progressRef={progressRef}
-          inView={inView}
+          inView={inView && tabVisible}
           isMobile={isMobile}
           onContextLost={() => setCanRender3D(false)}
         />

@@ -6,18 +6,23 @@ import { ScrollTrigger } from "@/lib/gsap";
 
 export function ScrollProgress() {
   const barRef = useRef<HTMLDivElement>(null);
+  const maxScrollRef = useRef<number>(0);
 
-  const updateProgress = useCallback((scrollPos?: number) => {
-    const bar = barRef.current;
-    if (!bar) return;
-
-    const maxScroll = Math.max(
+  const measureMaxScroll = useCallback(() => {
+    maxScrollRef.current = Math.max(
       0,
       Math.max(
         document.documentElement.scrollHeight,
         document.body.scrollHeight
       ) - window.innerHeight
     );
+  }, []);
+
+  const updateProgress = useCallback((scrollPos?: number) => {
+    const bar = barRef.current;
+    if (!bar) return;
+
+    const maxScroll = maxScrollRef.current;
     const currentScroll =
       typeof scrollPos === "number" ? scrollPos : window.scrollY;
     const progress =
@@ -41,6 +46,7 @@ export function ScrollProgress() {
       lenisRef.current?.isScrolling ? lenisRef.current.scroll : window.scrollY;
 
     const handleSync = () => {
+      measureMaxScroll();
       updateProgress(getCurrentScroll());
     };
 
@@ -76,7 +82,7 @@ export function ScrollProgress() {
       ScrollTrigger.removeEventListener("refresh", handleSync);
       resizeObserver?.disconnect();
     };
-  }, [updateProgress]);
+  }, [measureMaxScroll, updateProgress]);
 
   return (
     <div

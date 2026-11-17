@@ -19,10 +19,11 @@ export default function HeroStage({
 }: HeroStageProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       gl={{
         antialias: false,
         alpha: true,
+        stencil: false,
         powerPreference: "high-performance",
       }}
       frameloop={inView ? "always" : "never"}
@@ -38,7 +39,11 @@ export default function HeroStage({
         );
       }}
     >
-      <HeroScene progressRef={progressRef} isMobile={isMobile} />
+      <HeroScene
+        progressRef={progressRef}
+        isMobile={isMobile}
+        onLowPerformance={onContextLost}
+      />
     </Canvas>
   );
 }

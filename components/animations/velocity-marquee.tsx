@@ -39,6 +39,7 @@ export function VelocityMarquee({
         let currentDir = direction;
         let velocityBoost = 0;
         let paused = false;
+        let inViewport = true;
 
         const setX = gsap.quickSetter(track, "xPercent");
         const setSkew = gsap.quickSetter(container, "skewX", "deg");
@@ -48,6 +49,7 @@ export function VelocityMarquee({
 
         const st = ScrollTrigger.create({
           onUpdate: (self) => {
+            if (!inViewport) return;
             const rawVel = self.getVelocity();
             const absVel = Math.min(Math.abs(rawVel), 3200);
             velocityBoost = Math.max(velocityBoost, absVel / 220);
@@ -73,6 +75,7 @@ export function VelocityMarquee({
         });
 
         const tick = (_time: number, deltaMs: number) => {
+          if (!inViewport) return;
           const dt = Math.min(deltaMs, 50) / 1000;
           velocityBoost *= 0.92;
           if (paused) return;
@@ -81,6 +84,17 @@ export function VelocityMarquee({
           xPercent = wrap(xPercent + currentDir * speed * dt);
           setX(xPercent);
         };
+
+        const observer =
+          typeof IntersectionObserver !== "undefined"
+            ? new IntersectionObserver(
+                ([entry]) => {
+                  inViewport = entry.isIntersecting;
+                },
+                { rootMargin: "120px 0px" }
+              )
+            : null;
+        observer?.observe(container);
 
         gsap.ticker.add(tick);
 
@@ -95,6 +109,7 @@ export function VelocityMarquee({
         container.addEventListener("mouseleave", onLeave);
 
         return () => {
+          observer?.disconnect();
           gsap.ticker.remove(tick);
           st.kill();
           container.removeEventListener("mouseenter", onEnter);

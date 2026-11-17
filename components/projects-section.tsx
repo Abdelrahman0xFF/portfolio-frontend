@@ -70,7 +70,11 @@ export function ProjectsSection() {
               totalSteps * Math.max(270, Math.min(window.innerHeight * 0.42, 380))
             );
 
+          let lastActiveIdx = -1;
           const syncHudIndicators = (activeIdx: number) => {
+            if (activeIdx === lastActiveIdx) return;
+            lastActiveIdx = activeIdx;
+
             if (counterRef.current) {
               counterRef.current.textContent = String(activeIdx + 1).padStart(
                 2,
@@ -271,7 +275,7 @@ export function ProjectsSection() {
               <article
                 key={project.id}
                 style={{ zIndex: index + 1 } as CSSProperties}
-                className="mission-card md:absolute md:inset-x-0 md:top-7 md:bottom-0 motion-reduce:md:static motion-reduce:md:inset-auto"
+                className="mission-card md:absolute md:inset-x-0 md:top-7 md:bottom-0 md:will-change-transform motion-reduce:md:static motion-reduce:md:inset-auto"
               >
                 <TiltCard
                   maxTilt={4}
