@@ -21,7 +21,7 @@ export default function HeroStage({
     <Canvas
       dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       gl={{
-        antialias: false,
+        antialias: !isMobile,
         alpha: true,
         stencil: false,
         powerPreference: "high-performance",

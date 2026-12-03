@@ -71,7 +71,7 @@ export function AboutSection() {
                   sizes="(max-width: 768px) 320px, 380px"
                   className="object-cover brightness-[0.82] contrast-[1.06] saturate-[0.92] transition-all duration-700 group-hover:scale-105 group-hover:brightness-[0.88]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/90 via-background/25 to-background/20" />
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-background/90 via-background/25 to-background/20" />
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
                   <div>
                     <p className="text-lg font-bold text-foreground">
