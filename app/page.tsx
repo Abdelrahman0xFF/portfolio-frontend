@@ -26,7 +26,7 @@ export const metadata: Metadata = {
         siteName: "Abdelrahman Ashraf Portfolio",
         images: [
             {
-                url: "/3atef.jpg",
+                url: "/3atef.png",
                 width: 800,
                 height: 800,
                 alt: "Abdelrahman Ashraf",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
         title: "Abdelrahman Ashraf",
         description:
             "Explore the work and skills of Abdelrahman Ashraf, a passionate Full-Stack Developer.",
-        images: ["/3atef.jpg"],
+        images: ["/3atef.png"],
     },
     alternates: {
         canonical: "https://abdelrahmanashraf.dev",

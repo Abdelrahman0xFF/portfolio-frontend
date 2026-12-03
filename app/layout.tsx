@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/favicon.png" }],
     shortcut: "/favicon.png",
-    apple: "/3atef.jpg",
+    apple: "/3atef.png",
   },
 };
 
